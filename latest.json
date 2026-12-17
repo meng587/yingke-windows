@@ -1,16 +1,16 @@
 {
-  "version": "1.0.5",
-  "name": "映刻 Windows v1.0.5",
-  "notes": "映刻 Windows v1.0.5 更新说明：\n\n- 新增应用内检查更新与一键更新：发现新版本后显示更新内容与安装包大小，点击「立即更新」自动下载、校验、解压并重启完成安装\n- 启动时自动静默检查更新，如有新版本在页面顶部显示提示条\n- 「我的」页新增「检查更新」入口\n- 更新清单与安装包采用 AtomGit 优先、GitHub 自动回退的双通道方案\n- 更新采用覆盖安装，保留下载/导出目录、设置、Cookie 与解析记录",
-  "publishedAt": "2026-12-17T08:30:00+08:00",
+  "version": "1.0.6",
+  "name": "映刻 Windows v1.0.6",
+  "notes": "映刻 Windows v1.0.6 更新说明：\n\n- 修复应用内一键更新在部分 Windows 环境下安装脚本未启动、更新不生效的问题（改为由独立启动器拉起安装脚本，主程序退出后仍可完成覆盖安装并自动重启）\n- 安装完成后自动提示「已更新到 v…」\n- 保留 v1.0.5 全部更新功能：应用内检查更新、顶部新版本提示条、下载后 SHA256 校验、覆盖安装保留设置与下载记录\n- 更新清单与安装包继续采用 AtomGit 优先、GitHub 自动回退的双通道方案",
+  "publishedAt": "2026-12-17T12:30:00+08:00",
   "assets": {
     "win32-x64": {
-      "file": "yingke-1.0.5-win32-x64.zip",
-      "size": 168092277,
-      "sha256": "c54bd298b273fd750cc7cb0a3e7042748d184cff7d7daec46b52135c556d6aba",
+      "file": "yingke-1.0.6-win32-x64.zip",
+      "size": 168101697,
+      "sha256": "1e6d95f2bf1a049e387a10e14aa73ba5c32b1beef2ee06159dab9d1304b9089f",
       "urls": [
-        "https://atomgit.com/ZhangMC666/yingke-windows/releases/download/v1.0.5/yingke-1.0.5-win32-x64.zip",
-        "https://github.com/meng587/yingke-windows/releases/download/v1.0.5/yingke-1.0.5-win32-x64.zip"
+        "https://atomgit.com/ZhangMC666/yingke-windows/releases/download/v1.0.6/yingke-1.0.6-win32-x64.zip",
+        "https://github.com/meng587/yingke-windows/releases/download/v1.0.6/yingke-1.0.6-win32-x64.zip"
       ]
     }
   }

@@ -370,6 +370,19 @@ function findAppRoot(stageDir, exeName) {
   return '';
 }
 
+function psSingleQuote(s) {
+  return "'" + String(s).replace(/'/g, "''") + "'";
+}
+
+/** 生成启动脚本：用 Start-Process 拉起安装脚本，保证主程序退出后安装进程仍在运行 */
+function buildLauncherScript(psExe, args) {
+  const argLine = (args || []).map((a) => '"' + String(a).replace(/"/g, '\\"') + '"').join(' ');
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    'Start-Process -FilePath ' + psSingleQuote(psExe) + ' -ArgumentList ' + psSingleQuote(argLine) + ' -WindowStyle Hidden'
+  ].join('\r\n');
+}
+
 /**
  * 解压更新包并启动安装脚本；调用方随后退出应用即可完成覆盖重启
  */
@@ -412,7 +425,7 @@ async function applyUpdate(zipPath, opts) {
   fs.writeFileSync(scriptPath, '\ufeff' + buildInstallScript(), 'utf8');
   try { fs.unlinkSync(logPath); } catch (e) { /* ignore */ }
 
-  const args = [
+  const psArgs = [
     '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden',
     '-File', scriptPath,
     '-WaitPid', String(process.pid),
@@ -421,9 +434,15 @@ async function applyUpdate(zipPath, opts) {
     '-ExeName', exeName,
     '-LogPath', logPath
   ];
-  const child = spawn('powershell.exe', args, { detached: true, stdio: 'ignore', windowsHide: true });
-  child.unref();
-  return { ok: true, installDir, sourceDir, logPath, scriptPath };
+  // 由短生命周期的启动脚本通过 Start-Process 拉起安装脚本：
+  // 直接 spawn powershell 并 detached 时，子进程会立即退出，导致安装脚本不执行
+  let psExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  if (!fs.existsSync(psExe)) psExe = 'powershell.exe';
+  const launcherPath = path.join(tempRoot, 'launch-update.ps1');
+  fs.writeFileSync(launcherPath, '\ufeff' + buildLauncherScript(psExe, psArgs), 'utf8');
+  const lr = await runPowerShellFile(launcherPath, [], 20000);
+  if (!lr.ok) return { ok: false, error: '启动更新安装程序失败：' + lr.error };
+  return { ok: true, installDir, sourceDir, logPath, scriptPath, launcherPath };
 }
 
 module.exports = {
@@ -438,6 +457,7 @@ module.exports = {
   downloadUpdate,
   applyUpdate,
   buildInstallScript,
+  buildLauncherScript,
   findAppRoot,
   EXTRACT_SCRIPT
 };

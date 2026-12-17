@@ -124,6 +124,8 @@ async function runSelfTest(workDir) {
     ok('updater 定位应用根目录', Updater.findAppRoot(fakeStage, 'yingke.exe') === path.join(fakeStage, 'yingke-win-test'));
     const ups = Updater.buildInstallScript();
     ok('updater 安装脚本生成', ups.includes('robocopy.exe') && ups.includes('$WaitPid') && ups.includes('--updated'));
+    const upl = Updater.buildLauncherScript('powershell.exe', ['-File', 'apply-update.ps1', '-TargetDir', 'C:\\Program Files\\映刻']);
+    ok('updater 启动脚本生成', upl.includes('Start-Process') && upl.includes('apply-update.ps1') && upl.toLowerCase().includes('powershell'), upl.slice(0, 200));
   } catch (e) {
     ok('自检异常', false, e && e.stack || e);
   }
